@@ -1,1 +1,161 @@
-mellow_glow_up.html
+<!DOCTYPE html>
+<html lang="mn">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Mongol Glow Up</title>
+  <link rel="manifest" href="./manifest.json" />
+  <meta name="theme-color" content="#0f172a" />
+  <style>
+    :root {
+      --bg: #0f172a;
+      --card: #1e293b;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --ok: #22c55e;
+      --border: #334155;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      padding: 20px 16px 48px;
+    }
+    .wrap { max-width: 520px; margin: 0 auto; }
+    h1 { margin: 0 0 4px; font-size: 24px; }
+    .sub { color: var(--muted); font-size: 14px; margin-bottom: 18px; }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 16px;
+      margin-bottom: 14px;
+    }
+    .row { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+    .water-num { font-size: 28px; font-weight: 700; color: var(--accent); }
+    button {
+      background: var(--accent);
+      color: #0f172a;
+      border: 0;
+      border-radius: 10px;
+      padding: 10px 14px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    button.ghost {
+      background: transparent;
+      color: var(--text);
+      border: 1px solid var(--border);
+    }
+    .task {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 12px 0;
+      border-bottom: 1px solid var(--border);
+      cursor: pointer;
+    }
+    .task:last-child { border-bottom: 0; }
+    .task input { width: 20px; height: 20px; accent-color: var(--ok); }
+    .task.done span { text-decoration: line-through; color: var(--muted); }
+    .bar-wrap {
+      height: 10px;
+      background: #0f172a;
+      border-radius: 999px;
+      overflow: hidden;
+      margin-top: 10px;
+    }
+    .bar { height: 100%; background: var(--ok); width: 0%; transition: width .25s; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <h1>Mongol Glow Up</h1>
+    <div class="sub" id="dateLabel"></div>
+
+    <div class="card">
+      <div class="row">
+        <div>
+          <div style="font-size:13px;color:var(--muted);">Усны хэрэглээ</div>
+          <div class="water-num"><span id="waterCount">0</span> / 8 аяга</div>
+        </div>
+        <div class="row">
+          <button onclick="addWater(1)">+1 аяга</button>
+          <button class="ghost" onclick="resetDay()">Шинэчлэх</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="row">
+        <strong>Өдрийн дадал</strong>
+        <span id="progressText" style="color:var(--muted);font-size:14px;">0%</span>
+      </div>
+      <div class="bar-wrap"><div class="bar" id="bar"></div></div>
+      <div id="tasks" style="margin-top:8px;"></div>
+    </div>
+  </div>
+
+  <script>
+    const DEFAULT_TASKS = [
+      "Өглөө 1 аяга ус уух",
+      "Нүүр цэвэрлэх / арчилгаа",
+      "20–30 мин хөдөлгөөн эсвэл алхах",
+      "Унтахаас 1 цагийн өмнө утас амраах",
+      "7–8 цаг унтах төлөвлөгөө"
+    ];
+
+    const todayKey = new Date().toISOString().slice(0, 10);
+    const storageKey = "mgu_" + todayKey;
+    const state = JSON.parse(localStorage.getItem(storageKey) || "null") || {
+      water: 0,
+      done: DEFAULT_TASKS.map(() => false)
+    };
+
+    document.getElementById("dateLabel").textContent = "Өнөөдөр: " + todayKey;
+
+    function save() {
+      localStorage.setItem(storageKey, JSON.stringify(state));
+      render();
+    }
+    function addWater(n) { state.water = Math.min(20, state.water + n); save(); }
+    function toggleTask(i) { state.done[i] = !state.done[i]; save(); }
+    function resetDay() {
+      state.water = 0;
+      state.done = DEFAULT_TASKS.map(() => false);
+      save();
+    }
+
+    function render() {
+      document.getElementById("waterCount").textContent = state.water;
+      const tasksEl = document.getElementById("tasks");
+      tasksEl.innerHTML = "";
+      let doneCount = 0;
+
+      DEFAULT_TASKS.forEach((t, i) => {
+        if (state.done[i]) doneCount++;
+        const label = document.createElement("label");
+        label.className = "task" + (state.done[i] ? " done" : "");
+        label.innerHTML = `<input type="checkbox" ${state.done[i] ? "checked" : ""}><span>${t}</span>`;
+        label.querySelector("input").addEventListener("change", () => toggleTask(i));
+        tasksEl.appendChild(label);
+      });
+
+      const pct = Math.round((doneCount / DEFAULT_TASKS.length) * 100);
+      document.getElementById("progressText").textContent = pct + "%";
+      document.getElementById("bar").style.width = pct + "%";
+    }
+
+    render();
+
+    if ("serviceWorker" in navigator) {
+      window.addEventListener("load", () => {
+        navigator.serviceWorker.register("./sw.js").catch(() => {});
+      });
+    }
+  </script>
+</body>
+</html>

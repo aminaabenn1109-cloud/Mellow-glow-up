@@ -2,25 +2,16 @@
   "name": "Mongol Glow Up",
   "short_name": "Glow Up",
   "start_url": "./",
-  "display": "standalone",
-  "background_color": "#0f172a",
-  "theme_color": "#0f172a",
-  "icons": [
-    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png" }
-  ]
-}
-{
-  "name": "Mongol Glow Up",
-  "short_name": "Glow Up",
-  "start_url": "./",
+  "scope": "./",
   "display": "standalone",
   "background_color": "#0f172a",
   "theme_color": "#0f172a",
   "icons": [
     {
-      "src": "./icon-512.png",
+      "src": "./a598e22d518deb4d7a1b7d9f0d750779.jpg",
       "sizes": "512x512",
-      "type": "image/png"
+      "type": "image/jpeg",
+      "purpose": "any"
     }
   ]
 }
